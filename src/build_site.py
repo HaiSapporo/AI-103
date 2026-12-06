@@ -15,7 +15,7 @@ def extra_html(names):
             pass
     return "\n".join(out)
 PLAIN = {1: d1_plain, 2: d2_plain, 3: d3_plain, 4: d4_plain, 5: d5_plain}
-import bank_d1, bank_d2, lessons_d1, lessons_d2, mock1, mock2, dom3, dom4, dom5, model_guide, tco_page
+import bank_d1, bank_d2, lessons_d1, lessons_d2, mock1, mock2, dom3, dom4, dom5, model_guide, tco_page, glossary_page
 
 LESSONS = [l for l in L12 + LESSONS345]
 E = html.escape
@@ -34,7 +34,7 @@ def md(s):
     return _md_inline(s)
 
 def page(title, rel, body, extra_head="", scripts=""):
-    nav = [("Home", "index.html"), ("Study guide", "AI-103/index.html"), ("Big picture", "Big-Picture/index.html"), ("Remember or look up", "Memory-vs-Lookup/index.html"), ("D1", "D1-Plan-Manage/index.html"), ("D2", "D2-GenAI-Agents/index.html"), ("D3", "D3-Vision/index.html"), ("D4", "D4-Text/index.html"), ("D5", "D5-Extraction/index.html"), ("Choose a model", "Choose-Model/index.html"), ("Agent TCO", "Agent-TCO/index.html"), ("Mock #1", "Mock-Exam-1/index.html"), ("Mock #2", "Mock-Exam-2/index.html")]
+    nav = [("Home", "index.html"), ("Study guide", "AI-103/index.html"), ("Glossary", "Glossary/index.html"), ("Big picture", "Big-Picture/index.html"), ("Remember or look up", "Memory-vs-Lookup/index.html"), ("D1", "D1-Plan-Manage/index.html"), ("D2", "D2-GenAI-Agents/index.html"), ("D3", "D3-Vision/index.html"), ("D4", "D4-Text/index.html"), ("D5", "D5-Extraction/index.html"), ("Choose a model", "Choose-Model/index.html"), ("Agent TCO", "Agent-TCO/index.html"), ("Mock #1", "Mock-Exam-1/index.html"), ("Mock #2", "Mock-Exam-2/index.html")]
     links = "".join(f'<li><a href="{rel}{h}">{t}</a></li>' for t, h in nav)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -324,6 +324,10 @@ def build_tco():
     d = os.path.join(ROOT, "Agent-TCO"); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page("Agent TCO · AI-103", "../", tco_page.BODY, extra_head="<style>" + tco_page.CSS + "</style>", scripts="<script>" + tco_page.JS + "</script>"))
 
+def build_glossary():
+    d = os.path.join(ROOT, "Glossary"); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page("Glossary & Metaphors · AI-103", "../", glossary_page.body(), extra_head="<style>" + glossary_page.CSS + "</style>", scripts="<script>" + glossary_page.JS + "</script>"))
+
 def build_home():
     n = len(bank_d1.BANK["items"])
     def t(href, lv, title, title_vi, desc, desc_vi, live=True):
@@ -341,6 +345,7 @@ def build_home():
 <h2>Start here<span class="vi">Bắt đầu từ đây</span></h2>
 <div class="tiles">
 {t("AI-103/index.html", "Study guide · Cẩm nang ôn thi", "AI-103 study guide", "Cẩm nang ôn thi AI-103", "Roadmap, exam weights, the services map by exam depth, all 19 lessons, 30 practice questions, glossary of renames.", "Lộ trình học, tỷ trọng điểm thi, bản đồ dịch vụ theo mức độ sâu, đủ 19 bài học cốt lõi, 30 câu hỏi luyện tập và bảng thuật ngữ đổi tên.")}
+{t("Glossary/index.html", "Glossary · Từ vựng & Ẩn dụ", "Glossary & Metaphors", "Từ vựng & Ẩn dụ AI-103", "87 core English AI-103 terms with exam meanings, everyday metaphors, instant search and domain filters.", "87 thuật ngữ tiếng Anh cốt lõi của AI-103 kèm ý nghĩa chuẩn thi, ẩn dụ dễ nhớ, tìm kiếm tức thì và bộ lọc theo từng Domain.")}
 {t("Big-Picture/index.html", "Architecture · Kiến trúc tổng thể", "The big picture", "Bức tranh tổng thể", "One agent request end to end: where Foundry, models, tools, guardrails and AI gateways fit.", "Theo dõi một yêu cầu gửi tới agent từ đầu đến cuối: vị trí của Foundry, mô hình, công cụ, guardrail và AI gateway.")}
 {t("Memory-vs-Lookup/index.html", "Exam strategy · Chiến lược làm bài", "Remember or look up", "Nên nhớ hay tra cứu", "What to hold in your head vs what to look up on Microsoft Learn during the exam.", "Phân tách rõ phần kiến thức bắt buộc nhớ trong đầu với phần có thể tra cứu an toàn trên Microsoft Learn lúc thi.")}
 {t("Choose-Model/index.html", "Decision guide · Hướng dẫn chọn lựa", "Choose the right model", "Chọn đúng mô hình AI", "Mind map of eight model categories, a decision tree, criteria, scenario table and category comparison.", "Sơ đồ tư duy 8 nhóm mô hình, cây quyết định, tiêu chí lựa chọn, bảng tình huống và so sánh từng nhóm.")}
@@ -363,5 +368,5 @@ def build_home():
 if __name__ == "__main__":
     ok = build(); build_domain2(); ok = build_mock1() and ok; ok = build_mock2() and ok
     for m in DOMS: ok = build_dom(*m) and ok
-    build_model_guide(); build_memory(); build_big_picture(); build_tco(); build_lab(); build_home()
+    build_model_guide(); build_memory(); build_big_picture(); build_tco(); build_glossary(); build_lab(); build_home()
     sys.exit(0 if ok else 1)
