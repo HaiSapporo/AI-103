@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 1 lab · AI-103</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap"><link rel="stylesheet" href="../assets/site.css"></head>
+<body><div class="bar"><div class="bar-in"><a class="brand" href="../index.html">Azure AI Engineer · AI-103</a><ul class="nav"><li><a href="../index.html">Home</a></li><li><a href="../AI-103/index.html">Study guide</a></li><li><a href="../Big-Picture/index.html">Big picture</a></li><li><a href="../Memory-vs-Lookup/index.html">Remember or look up</a></li><li><a href="../D1-Plan-Manage/index.html">D1</a></li><li><a href="../D2-GenAI-Agents/index.html">D2</a></li><li><a href="../D3-Vision/index.html">D3</a></li><li><a href="../D4-Text/index.html">D4</a></li><li><a href="../D5-Extraction/index.html">D5</a></li><li><a href="../Choose-Model/index.html">Choose a model</a></li><li><a href="../Agent-TCO/index.html">Agent TCO</a></li><li><a href="../Mock-Exam-1/index.html">Mock #1</a></li><li><a href="../Mock-Exam-2/index.html">Mock #2</a></li></ul><button type="button" class="vi-toggle" id="viToggle" aria-pressed="true" title="Bật/tắt bản dịch tiếng Việt">VN: Bật</button></div></div>
+<main><div class="eyebrow"><b>Lab · Week 1</b>Plan and manage · Foundry foundations<span class="vi">Bài thực hành · Tuần 1 · Lập kế hoạch và quản lý · Nền tảng Microsoft Foundry</span></div>
+<h1>A keyless call to a <span>Foundry model</span><span class="vi">Gọi mô hình Foundry không cần API key</span></h1>
+<p class="lede">Create a project, deploy a small model, and call it from Python with no API key. <em>Then break it four ways, the ways the exam asks about.</em><span class="vi">Tạo một project, triển khai một mô hình nhỏ và gọi nó từ Python mà không dùng API key. <em>Sau đó cố tình làm hỏng theo bốn cách — đúng bốn tình huống đề thi hay hỏi.</em></span></p>
+<div class="tiles">
+<div class="tile"><span class="lv">Time · Thời lượng</span><b>45 minutes<span class="vi">45 phút</span></b><p>Portal setup, one Python script, four break-it exercises.<span class="vi">Thiết lập trên cổng portal, một script Python và bốn bài tập cố tình tạo lỗi.</span></p></div>
+<div class="tile"><span class="lv">Cost · Chi phí</span><b>A few cents<span class="vi">Vài xu USD</span></b><p>Pay-per-token on a small model. Delete the resource group afterwards.<span class="vi">Trả theo token trên một mô hình nhỏ. Xóa resource group ngay sau khi làm xong.</span></p></div>
+<div class="tile"><span class="lv">Subscription · Gói đăng ký</span><b>Pay-as-you-go needed<span class="vi">Cần gói Pay-as-you-go</span></b><p>Free-trial subscriptions have zero model quota. Upgrading to pay-as-you-go unlocks it and keeps the free credit.<span class="vi">Gói dùng thử miễn phí (Free trial) có hạn mức model bằng 0. Nâng cấp lên Pay-as-you-go sẽ mở khóa quota mà vẫn giữ lại phần credit miễn phí.</span></p></div>
+<div class="tile"><span class="lv">No subscription? · Không có tài khoản Azure?</span><b>Read along<span class="vi">Đọc theo hướng dẫn</span></b><p>Every step shows the expected result, so you can follow without running it.<span class="vi">Mọi bước đều ghi sẵn kết quả kỳ vọng để bạn vẫn theo dõi và hiểu rõ mà không cần chạy thật.</span></p></div>
+</div>
+<h2>Steps<span class="vi">Các bước thực hiện</span></h2>
+<div class="box"><ul>
+<li><b>1.</b> In the Foundry portal (ai.azure.com), create a project. This creates a Foundry resource with the project inside it.<span class="vi"><b>1.</b> Trong cổng Foundry portal (ai.azure.com), tạo một project. Thao tác này sẽ tạo một Foundry resource kèm project nằm bên trong.</span></li>
+<li><b>2.</b> Deploy <span class="k">gpt-5-mini</span> with the <b>Global Standard</b> deployment type.<span class="vi"><b>2.</b> Triển khai mô hình <span class="k">gpt-5-mini</span> với kiểu triển khai <b>Global Standard</b>.</span></li>
+<li><b>3.</b> In the project's Access control (IAM), assign yourself <b>Foundry User</b>. Note the least-privilege choice: not Owner, not Azure AI Developer.<span class="vi"><b>3.</b> Trong mục Access control (IAM) của project, gán cho chính bạn vai trò <b>Foundry User</b>. Chú ý nguyên tắc đặc quyền tối thiểu (least-privilege): không dùng Owner, không dùng Azure AI Developer.</span></li>
+<li><b>4.</b> Copy the project endpoint: <span class="k">https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;</span>.<span class="vi"><b>4.</b> Sao chép project endpoint: <span class="k">https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;</span>.</span></li>
+<li><b>5.</b> On your machine: <span class="k">pip install "azure-ai-projects&gt;=2.3" azure-identity openai</span>, then <span class="k">az login</span>, then set <span class="k">PROJECT_ENDPOINT</span> and <span class="k">MODEL_DEPLOYMENT</span>.<span class="vi"><b>5.</b> Trên máy của bạn: chạy <span class="k">pip install "azure-ai-projects&gt;=2.3" azure-identity openai</span>, tiếp theo chạy <span class="k">az login</span>, rồi thiết lập biến môi trường <span class="k">PROJECT_ENDPOINT</span> và <span class="k">MODEL_DEPLOYMENT</span>.</span></li>
+<li><b>6.</b> Run the script below.<span class="vi"><b>6.</b> Chạy đoạn mã Python bên dưới.</span></li></ul></div>
+<pre class="code">&quot;&quot;&quot;Week 1 skeleton: a keyless call to a model in a Foundry project.
+
+Setup (once):
+    python -m venv .venv &amp;&amp; source .venv/bin/activate
+    pip install &quot;azure-ai-projects&gt;=2.3&quot; azure-identity openai
+    az login
+    export PROJECT_ENDPOINT=&quot;https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;&quot;
+    export MODEL_DEPLOYMENT=&quot;gpt-5-mini&quot;
+
+Run:
+    python main.py
+&quot;&quot;&quot;
+import os
+
+from azure.ai.projects import AIProjectClient
+from azure.identity import DefaultAzureCredential
+
+NOTE = (
+    &quot;Policyholder reports rear-end collision on 6 Oct at a traffic light in Pune. &quot;
+    &quot;No injuries. Bumper and tail light damaged. Photos uploaded. Third party admitted fault.&quot;
+)
+
+
+def main() -&gt; None:
+    project = AIProjectClient(
+        endpoint=os.environ[&quot;PROJECT_ENDPOINT&quot;],
+        credential=DefaultAzureCredential(),  # keyless: uses your az login or a managed identity
+    )
+    client = project.get_openai_client()
+    response = client.responses.create(
+        model=os.environ.get(&quot;MODEL_DEPLOYMENT&quot;, &quot;gpt-5-mini&quot;),
+        input=f&quot;Summarise this claim note in two lines for a claims handler:\n{NOTE}&quot;,
+        max_output_tokens=300,
+    )
+    print(response.output_text)
+    print(f&quot;\n[tokens] input={response.usage.input_tokens} output={response.usage.output_tokens}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre>
+<div class="box"><h4>Expected output (illustrative; wording varies run to run)<span class="vi">Kết quả kỳ vọng (minh họa; câu chữ có thể thay đổi giữa các lần chạy)</span></h4><pre class="code">Rear-end collision in Pune on 6 Oct; no injuries; bumper and tail light damaged.
+Third party admitted fault; photos are on file.
+
+[tokens] input=74 output=152</pre><p class="note">Output tokens include the model's reasoning tokens, which are billed as output.<span class="vi">Token đầu ra (output tokens) bao gồm cả token suy luận (reasoning tokens) của mô hình, và chúng được tính phí như output tokens.</span></p></div>
+<h2>Break it on purpose<span class="vi">Cố tình tạo lỗi để nắm vững bản chất</span></h2>
+<div class="tiles">
+<div class="box"><h4>Break it 1 · Remove your role<span class="vi">Thử phá hỏng 1 · Gỡ bỏ vai trò của bạn</span></h4>
+<p><b>Do:</b> In IAM, remove your Foundry User assignment and run again (role changes can take a few minutes).<span class="vi"><b>Thực hiện:</b> Trong IAM, gỡ quyền Foundry User của bạn rồi chạy lại (thay đổi quyền có thể mất vài phút để có hiệu lực).</span></p>
+<p><b>You will see:</b> an HTTP 403 permission error for your identity.<span class="vi"><b>Kết quả bạn sẽ thấy:</b> một lỗi phân quyền HTTP 403 đối với danh tính (identity) của bạn.</span></p>
+<p><b>Why it matters for the exam:</b> keyless access is only as good as the role behind it; Foundry User is the least privilege for building.<span class="vi"><b>Vì sao quan trọng khi đi thi:</b> truy cập không cần key chỉ hoạt động khi có đúng vai trò đứng sau; Foundry User là vai trò đặc quyền tối thiểu để phát triển ứng dụng.</span></p>
+<p class="note">Practice / Luyện tập: <a href="../D1-Plan-Manage/practice.html#Q-d1-q1">d1-q1</a></p></div>
+<div class="box"><h4>Break it 2 · Use the old length parameter<span class="vi">Thử phá hỏng 2 · Dùng tham số giới hạn độ dài kiểu cũ</span></h4>
+<p><b>Do:</b> Replace max_output_tokens=300 with max_tokens=300.<span class="vi"><b>Thực hiện:</b> Thay max_output_tokens=300 bằng max_tokens=300.</span></p>
+<p><b>You will see:</b> an HTTP 400 error: the parameter isn't supported for this model.<span class="vi"><b>Kết quả bạn sẽ thấy:</b> lỗi HTTP 400: tham số này không được hỗ trợ cho mô hình này.</span></p>
+<p><b>Why it matters for the exam:</b> reasoning models reject max_tokens and temperature; the Responses API uses max_output_tokens.<span class="vi"><b>Vì sao quan trọng khi đi thi:</b> các mô hình suy luận (reasoning models) từ chối max_tokens và temperature; Responses API sử dụng max_output_tokens.</span></p>
+<p class="note">Practice / Luyện tập: <a href="../D1-Plan-Manage/practice.html#Q-d1-c1">d1-c1</a></p></div>
+<div class="box"><h4>Break it 3 · Use an API key instead<span class="vi">Thử phá hỏng 3 · Dùng API key thay thế</span></h4>
+<p><b>Do:</b> Create the client with the resource key instead of DefaultAzureCredential, then try to create an agent or run an evaluation.<span class="vi"><b>Thực hiện:</b> Khởi tạo client bằng resource key thay vì DefaultAzureCredential, sau đó thử tạo một agent hoặc chạy evaluation.</span></p>
+<p><b>You will see:</b> model calls may work, but agents and evaluations fail: they require Entra ID.<span class="vi"><b>Kết quả bạn sẽ thấy:</b> gọi mô hình có thể chạy được, nhưng agent và evaluation sẽ thất bại: chúng bắt buộc dùng Entra ID.</span></p>
+<p><b>Why it matters for the exam:</b> keys grant full access with no role scoping, and Foundry's agent and evaluation features don't accept them.<span class="vi"><b>Vì sao quan trọng khi đi thi:</b> API key cấp toàn quyền mà không giới hạn theo vai trò RBAC, và các tính năng agent cũng như evaluation của Foundry không chấp nhận API key.</span></p>
+<p class="note">Practice / Luyện tập: <a href="../D1-Plan-Manage/practice.html#Q-d1-y2">d1-y2</a></p></div>
+<div class="box"><h4>Break it 4 · Hit the rate limit<span class="vi">Thử phá hỏng 4 · Chạm ngưỡng giới hạn tốc độ (rate limit)</span></h4>
+<p><b>Do:</b> Lower the deployment's TPM to the minimum and send 30 requests in parallel.<span class="vi"><b>Thực hiện:</b> Hạ giới hạn TPM của deployment xuống mức tối thiểu rồi gửi đồng thời 30 yêu cầu song song.</span></p>
+<p><b>You will see:</b> some requests return HTTP 429 with a Retry-After value.<span class="vi"><b>Kết quả bạn sẽ thấy:</b> một số yêu cầu trả về lỗi HTTP 429 kèm tiêu đề Retry-After.</span></p>
+<p><b>Why it matters for the exam:</b> a 429 means wait and back off; then check quota per model and deployment type.<span class="vi"><b>Vì sao quan trọng khi đi thi:</b> lỗi 429 nghĩa là cần chờ và lùi thời gian thử lại (backoff); sau đó kiểm tra hạn mức quota theo từng mô hình và từng kiểu triển khai.</span></p>
+<p class="note">Practice / Luyện tập: <a href="../D1-Plan-Manage/practice.html#Q-d1-o1">d1-o1</a></p></div>
+</div>
+<h2>Clean up<span class="vi">Dọn dẹp tài nguyên</span></h2>
+<div class="frame">Delete the resource group that holds the Foundry resource. Deployments and quota are released with it.<span class="vi">Xóa resource group đang chứa Foundry resource. Các bản triển khai (deployments) và hạn mức quota sẽ tự động được giải phóng theo.</span></div></main>
+<footer>Original study material for Microsoft exam AI-103. Not affiliated with Microsoft. Practice items are original and are not real exam questions. Facts checked against Microsoft Learn on 8 October 2026.<span class="vi">Tài liệu học tập tự biên soạn cho kỳ thi Microsoft AI-103. Không liên kết với Microsoft. Các câu hỏi luyện tập được viết mới, không phải đề thi thật. Kiến thức được đối chiếu theo Microsoft Learn ngày 8/10/2026.</span></footer>
+<script src="../assets/bilingual.js"></script></body></html>
